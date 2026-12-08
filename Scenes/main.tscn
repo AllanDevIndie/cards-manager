@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://o630skykns6x"]
+
+[ext_resource type="Texture2D" uid="uid://bmj24rppmio0n" path="res://grama-bg.jpg" id="1_jjgbg"]
+
+[node name="Main" type="Node2D" unique_id=373265121]
+
+[node name="GramaBg" type="Sprite2D" parent="." unique_id=1663089242]
+position = Vector2(640, 360)
+texture = ExtResource("1_jjgbg")
+
+[node name="Button2" type="Button" parent="." unique_id=1721153390]
+offset_left = 530.0
+offset_top = 206.0
+offset_right = 758.0
+offset_bottom = 287.0
+theme_override_colors/font_color = Color(0.23692545, 0.99999994, 0.91796017, 1)
+theme_override_colors/font_focus_color = Color(0.8809574, 1, 0.7223258, 1)
+theme_override_colors/font_pressed_color = Color(0.058288798, 0.22076255, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "Jogar"
+
+[node name="Start" type="Button" parent="." unique_id=2056334502]
+offset_left = 530.0
+offset_top = 331.0
+offset_right = 758.0
+offset_bottom = 412.0
+theme_override_colors/font_color = Color(0.23692545, 0.99999994, 0.91796017, 1)
+theme_override_colors/font_focus_color = Color(0.8809574, 1, 0.7223258, 1)
+theme_override_colors/font_pressed_color = Color(0.058288798, 0.22076255, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "Configurações"
+
+[node name="Button3" type="Button" parent="." unique_id=1703169873]
+offset_left = 530.0
+offset_top = 449.0
+offset_right = 758.0
+offset_bottom = 530.0
+theme_override_colors/font_color = Color(0.23692545, 0.99999994, 0.91796017, 1)
+theme_override_colors/font_focus_color = Color(0.8809574, 1, 0.7223258, 1)
+theme_override_colors/font_pressed_color = Color(0.058288798, 0.22076255, 0, 1)
+theme_override_font_sizes/font_size = 20
+text = "Ajustes"

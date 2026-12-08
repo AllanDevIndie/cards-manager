@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Manager Soccer Cards — Álbum da Sobrevivência</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Subtle SVG paper noise filter used across album surfaces -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" result="noise" />
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.05 0" in="noise" result="grain" />
+        <feComposite in="SourceGraphic" in2="grain" operator="over" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="screen-title" class="screen active" aria-labelledby="title-heading">
+      <div class="album-cover">
+        <div class="album-spine" aria-hidden="true"></div>
+        <div class="cover-inner">
+          <div class="cover-top-strip">
+            <span class="foil-pill">EDIÇÃO COLECIONÁVEL • SÉRIE A</span>
+            <button id="btn-title-sound" class="icon-btn" type="button" aria-label="Configurações de som" title="Som e Áudio (M)">
+              <span class="btn-icon" aria-hidden="true">🔊</span>
+              <span class="btn-label">Áudio</span>
+            </button>
+          </div>
+
+          <header class="cover-hero">
+            <div class="hero-crest-ring" id="title-hero-crest" aria-hidden="true"></div>
+            <h1 id="title-heading" class="game-title">
+              <span class="title-small">ÁLBUM OFICIAL DE TREINADOR</span>
+              MANAGER SOCCER CARDS
+            </h1>
+            <p class="title-subtitle">
+              Assuma um clube na zona de rebaixamento com apenas <strong>6 rodadas restantes</strong>.
+              Equilibre caixa, vestiário e diretoria — e decida cada partida no intervalo.
+            </p>
+          </header>
+
+          <div class="club-picker-section">
+            <h2 class="section-label">Escolha seu clube no Z-4 para a missão de salvamento:</h2>
+            <div id="club-selector-grid" class="club-grid" role="radiogroup" aria-label="Escolha seu clube"></div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">
+              <span>Iniciar Temporada</span>
+              <kbd class="keycap">Enter</kbd>
+            </button>
+            <button id="btn-open-howto" class="btn btn-secondary" type="button">
+              <span>Como Jogar</span>
+              <kbd class="keycap">H</kbd>
+            </button>
+            <button id="btn-open-sound-title" class="btn btn-secondary" type="button">
+              <span>Som e Configurações</span>
+            </button>
+          </div>
+
+          <footer class="roadmap-note">
+            <strong>Versão 1.0 (Reta Final):</strong> Foco nas 6 rodadas decisivas.
+            <em>Em próximas versões:</em> transferências profundas, coletivas de imprensa, carreira de 50 anos e sucessão de auxiliar técnico.
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-label="Área da Temporada">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-club">
+          <div id="hud-crest" class="hud-crest" aria-hidden="true"></div>
+          <div class="hud-club-meta">
+            <div class="hud-club-name-row">
+              <span id="hud-club-name" class="hud-club-name">Clube</span>
+              <span id="hud-pos-badge" class="pos-badge z4">10º • Z-4</span>
+            </div>
+            <div id="hud-round-info" class="hud-round-info">Rodada 17 de 22 • Faltam 6</div>
+          </div>
+        </div>
+
+        <div class="hud-meters" aria-label="Indicadores do clube">
+          <div class="meter-box" id="meter-budget">
+            <div class="meter-header">
+              <span class="meter-label">💰 Orçamento</span>
+              <span class="meter-value" id="val-budget">R$ 60 mil</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="bar-budget"></div></div>
+            <span class="meter-delta" id="delta-budget" aria-live="polite"></span>
+          </div>
+
+          <div class="meter-box" id="meter-morale">
+            <div class="meter-header">
+              <span class="meter-label">🔥 Moral</span>
+              <span class="meter-value" id="val-morale">52%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="bar-morale"></div></div>
+            <span class="meter-delta" id="delta-morale" aria-live="polite"></span>
+          </div>
+
+          <div class="meter-box" id="meter-board">
+            <div class="meter-header">
+              <span class="meter-label">🏛️ Diretoria</span>
+              <span class="meter-value" id="val-board">50%</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="bar-board"></div></div>
+            <span class="meter-delta" id="delta-board" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="hud-controls">
+          <button id="btn-toggle-table-mobile" class="icon-btn mobile-only" type="button" aria-label="Ver classificação">
+            <span aria-hidden="true">📊</span>
+            <span class="btn-label">Tabela</span>
+          </button>
+          <button id="btn-mute-hud" class="icon-btn" type="button" aria-label="Silenciar ou ativar som" title="Silenciar (M)">
+            <span id="hud-sound-icon" aria-hidden="true">🔊</span>
+          </button>
+          <button id="btn-pause-hud" class="icon-btn" type="button" aria-label="Pausar jogo" title="Pausa e Ajustes (P / Esc)">
+            <span aria-hidden="true">⏸️</span>
+            <span class="btn-label">Pausa</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Two-page retro sticker album workspace -->
+      <main class="album-spread">
+        <!-- LEFT PAGE: Card / Match Scoreboard Stage -->
+        <section class="album-page stage-page" aria-live="polite">
+          <!-- Carry-over consequence banner from previous week -->
+          <div id="carryover-banner" class="carryover-banner hidden">
+            <span class="carryover-tag">CONSEQUÊNCIA ATIVA</span>
+            <p id="carryover-text" class="carryover-text"></p>
+          </div>
+
+          <!-- Next Opponent Header Strip -->
+          <div id="matchup-strip" class="matchup-strip">
+            <div class="matchup-team">
+              <div id="matchup-home-crest" class="mini-crest"></div>
+              <span id="matchup-home-name" class="matchup-name">Mandante</span>
+              <span id="matchup-home-rank" class="matchup-rank">10º</span>
+            </div>
+            <div class="matchup-vs">
+              <span id="matchup-round-pill" class="round-pill">RODADA 17</span>
+              <span class="vs-text">×</span>
+            </div>
+            <div class="matchup-team away">
+              <span id="matchup-away-rank" class="matchup-rank">6º</span>
+              <span id="matchup-away-name" class="matchup-name">Visitante</span>
+              <div id="matchup-away-crest" class="mini-crest"></div>
+            </div>
+          </div>
+
+          <!-- STAGE A: MANAGEMENT DILEMMA CARD -->
+          <div id="stage-dilemma" class="stage-panel active">
+            <div class="sticker-card" id="dilemma-card">
+              <div class="sticker-card-head">
+                <span id="dilemma-sticker-no" class="sticker-no">FIGURINHA #001</span>
+                <span id="dilemma-category" class="sticker-cat">VESTIÁRIO</span>
+              </div>
+              <div class="sticker-card-body">
+                <div class="portrait-frame" id="dilemma-portrait" aria-hidden="true"></div>
+                <div class="sticker-copy">
+                  <h2 id="dilemma-title" class="card-title">Título do Dilema</h2>
+                  <p id="dilemma-desc" class="card-desc">Descrição do dilema semanal.</p>
+                </div>
+              </div>
+              <div class="swipe-hint">Deslize a carta ou escolha uma opção abaixo</div>
+              <div class="choice-pair">
+                <button id="btn-dilemma-a" class="choice-btn" type="button">
+                  <div class="choice-top">
+                    <span class="choice-badge">OPÇÃO A</span>
+                    <kbd class="keycap">1 / ←</kbd>
+                  </div>
+                  <strong id="dilemma-a-label" class="choice-title">Escolha A</strong>
+                  <span id="dilemma-a-hint" class="choice-hint"></span>
+                </button>
+                <button id="btn-dilemma-b" class="choice-btn" type="button">
+                  <div class="choice-top">
+                    <span class="choice-badge">OPÇÃO B</span>
+                    <kbd class="keycap">2 / →</kbd>
+                  </div>
+                  <strong id="dilemma-b-label" class="choice-title">Escolha B</strong>
+                  <span id="dilemma-b-hint" class="choice-hint"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE B: VINTAGE STADIUM SCOREBOARD (1st half, Halftime, 2nd half, Fulltime) -->
+          <div id="stage-match" class="stage-panel">
+            <div class="scoreboard-chassis">
+              <div class="scoreboard-top-bar">
+                <span class="stadium-name" id="sb-stadium">ESTÁDIO MUNICIPAL • AO VIVO</span>
+                <div class="scoreboard-controls">
+                  <button id="btn-match-speed" class="speed-pill" type="button" title="Alternar velocidade da partida">
+                    Velocidade: <strong id="speed-label">1×</strong>
+                  </button>
+                </div>
+              </div>
+
+              <div class="scoreboard-face">
+                <div class="sb-team home">
+                  <div id="sb-home-crest" class="sb-crest"></div>
+                  <span id="sb-home-name" class="sb-name">CLUBE CASA</span>
+                </div>
+
+                <div class="sb-digits-wrap">
+                  <div class="sb-phase-lamp" id="sb-phase-lamp">1º TEMPO</div>
+                  <div class="sb-score-row">
+                    <span class="flip-digit" id="sb-home-score">0</span>
+                    <span class="score-colon">:</span>
+                    <span class="flip-digit" id="sb-away-score">0</span>
+                  </div>
+                  <div class="sb-clock" id="sb-clock">00'</div>
+                </div>
+
+                <div class="sb-team away">
+                  <div id="sb-away-crest" class="sb-crest"></div>
+                  <span id="sb-away-name" class="sb-name">VISITANTE</span>
+                </div>
+              </div>
+
+              <div class="sb-ticker" id="sb-ticker" aria-live="polite">
+                <div class="ticker-list" id="sb-events-log"></div>
+              </div>
+            </div>
+
+            <!-- HALFTIME TACTICAL DECISION -->
+            <div id="halftime-decision-box" class="halftime-box hidden">
+              <div class="halftime-header">
+                <span class="foil-pill dark">DECISÃO NO INTERVALO</span>
+                <span id="ht-promise-badge" class="promise-badge hidden">PROMESSA EM JOGO</span>
+              </div>
+              <div class="ht-card-row">
+                <div class="portrait-frame small" id="ht-portrait" aria-hidden="true"></div>
+                <div>
+                  <h3 id="ht-title" class="ht-title">Ajuste Tático do Intervalo</h3>
+                  <p id="ht-desc" class="ht-desc"></p>
+                </div>
+              </div>
+              <div class="choice-pair">
+                <button id="btn-ht-a" class="choice-btn tactical" type="button">
+                  <div class="choice-top">
+                    <span class="choice-badge">TÁTICA A</span>
+                    <kbd class="keycap">1 / ←</kbd>
+                  </div>
+                  <strong id="ht-a-label" class="choice-title"></strong>
+                  <span id="ht-a-hint" class="choice-hint"></span>
+                </button>
+                <button id="btn-ht-b" class="choice-btn tactical" type="button">
+                  <div class="choice-top">
+                    <span class="choice-badge">TÁTICA B</span>
+                    <kbd class="keycap">2 / →</kbd>
+                  </div>
+                  <strong id="ht-b-label" class="choice-title"></strong>
+                  <span id="ht-b-hint" class="choice-hint"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- FULLTIME RESULT & CONSEQUENCE -->
+            <div id="fulltime-summary-box" class="fulltime-box hidden">
+              <div class="ft-result-row">
+                <span id="ft-result-badge" class="ft-badge">VITÓRIA • +3 PTS</span>
+                <span id="ft-standings-move" class="ft-move">Subiu para 9º lugar</span>
+              </div>
+
+              <div class="consequence-card">
+                <div class="consequence-label">CONSEQUÊNCIA PARA A PRÓXIMA SEMANA</div>
+                <p id="ft-consequence-text" class="consequence-desc"></p>
+              </div>
+
+              <div class="rival-results-box">
+                <div class="rival-results-title">Outros Resultados da Rodada</div>
+                <div id="rival-results-grid" class="rival-results-grid"></div>
+              </div>
+
+              <button id="btn-next-week" class="btn btn-primary btn-block" type="button">
+                <span id="btn-next-week-label">Avançar para a Próxima Rodada</span>
+                <kbd class="keycap">Enter</kbd>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PAGE: Live League Table -->
+        <aside id="standings-page" class="album-page standings-page" aria-label="Tabela de Classificação">
+          <div class="standings-header">
+            <div>
+              <h2 class="standings-title">Classificação</h2>
+              <p class="standings-sub">3 pts vitória • 1 pt empate • SG = Saldo de Gols</p>
+            </div>
+            <button id="btn-close-table-mobile" class="icon-btn mobile-only" type="button" aria-label="Fechar tabela">✕</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="league-table">
+              <thead>
+                <tr>
+                  <th title="Posição">#</th>
+                  <th>Clube</th>
+                  <th title="Jogos">J</th>
+                  <th title="Vitórias">V</th>
+                  <th title="Empates">E</th>
+                  <th title="Derrotas">D</th>
+                  <th title="Saldo de Gols">SG</th>
+                  <th title="Pontos">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-legend">
+            <span class="legend-item"><span class="dot safe"></span> 1º–8º: Permanência na Série A</span>
+            <span class="legend-item"><span class="dot z4"></span> 9º–12º: Zona de Rebaixamento (Z-4)</span>
+          </div>
+
+          <div class="round-fixtures-mini" id="next-round-preview">
+            <div class="mini-head">Agenda das 6 Rodadas Finais</div>
+            <div id="schedule-strip" class="schedule-strip"></div>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ==================== GAME OVER SCREEN ==================== -->
+    <section id="screen-gameover" class="screen" aria-labelledby="gameover-title">
+      <div class="end-card gameover">
+        <div class="sticker-card-head">
+          <span class="sticker-no">FIM DE JOGO</span>
+          <span id="go-badge" class="sticker-cat danger">REBAIXAMENTO</span>
+        </div>
+        <div class="end-hero">
+          <div id="go-crest" class="end-crest"></div>
+          <h1 id="go-title" class="end-title">Fim da Linha</h1>
+          <p id="go-subtitle" class="end-subtitle"></p>
+        </div>
+
+        <div class="score-showcase">
+          <div class="score-main">
+            <span class="score-caption">PONTUAÇÃO FINAL</span>
+            <strong id="go-score" class="score-number">0</strong>
+          </div>
+          <div class="score-stats" id="go-stats"></div>
+        </div>
+
+        <div class="end-table-snap" id="go-recap-list"></div>
+
+        <div class="end-actions">
+          <button id="btn-go-replay" class="btn btn-primary btn-lg" type="button">
+            <span>Jogar Novamente</span>
+            <kbd class="keycap">Enter</kbd>
+          </button>
+          <button id="btn-go-title" class="btn btn-secondary" type="button">Tela Inicial</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEASON RECAP SCREEN ==================== -->
+    <section id="screen-recap" class="screen" aria-labelledby="recap-title">
+      <div class="end-card recap">
+        <div class="sticker-card-head">
+          <span class="sticker-no">ÁLBUM COMPLETO</span>
+          <span class="sticker-cat success">PERMANÊNCIA GARANTIDA</span>
+        </div>
+        <div class="end-hero">
+          <div id="recap-crest" class="end-crest"></div>
+          <h1 id="recap-title" class="end-title">Clube Salvo do Rebaixamento!</h1>
+          <p id="recap-subtitle" class="end-subtitle"></p>
+        </div>
+
+        <div class="score-showcase">
+          <div class="score-main">
+            <span class="score-caption">PONTUAÇÃO DA TEMPORADA</span>
+            <strong id="recap-score" class="score-number">0</strong>
+            <span id="recap-rank-title" class="rank-medal"></span>
+          </div>
+          <div class="score-stats" id="recap-stats"></div>
+        </div>
+
+        <div class="recap-history-wrap">
+          <h2 class="section-label">Campanha das 6 Rodadas Finais</h2>
+          <div id="recap-rounds-grid" class="recap-rounds-grid"></div>
+        </div>
+
+        <div class="recap-promises-box" id="recap-highlights"></div>
+
+        <p class="roadmap-note compact">
+          <strong>Em breve em Manager Soccer Cards:</strong> janela de transferências completa, coletivas de imprensa, carreira de 50 anos e sucessão de auxiliar técnico.
+        </p>
+
+        <div class="end-actions">
+          <button id="btn-recap-replay" class="btn btn-primary btn-lg" type="button">
+            <span>Jogar Novamente</span>
+            <kbd class="keycap">Enter</kbd>
+          </button>
+          <button id="btn-recap-title" class="btn btn-secondary" type="button">Escolher Outro Clube</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+    <div id="modal-howto" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howto-heading">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="howto-heading">Como Jogar — Manager Soccer Cards</h2>
+          <button id="btn-close-howto" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+        </div>
+        <div class="modal-body howto-body">
+          <div class="howto-step">
+            <span class="step-num">1</span>
+            <div>
+              <h3>O Desafio das 6 Rodadas</h3>
+              <p>Você assume um clube na zona de rebaixamento (<strong>Z-4</strong>, 9º ao 12º). Vitória vale <strong>3 pontos</strong> e empate vale <strong>1 ponto</strong>. Termine acima da linha de corte (<strong>8º ou melhor</strong>) usando pontos, vitórias e saldo de gols (<strong>SG</strong>).</p>
+            </div>
+          </div>
+          <div class="howto-step">
+            <span class="step-num">2</span>
+            <div>
+              <h3>Dilema Semanal &amp; Promessas</h3>
+              <p>Antes de cada jogo, compre uma carta de gestão com duas escolhas. Elas mexem no <strong>Orçamento</strong>, na <strong>Moral do Elenco</strong> e na <strong>Confiança da Diretoria</strong> — e podem criar promessas que voltam para cobrar no intervalo!</p>
+            </div>
+          </div>
+          <div class="howto-step">
+            <span class="step-num">3</span>
+            <div>
+              <h3>1º Tempo &amp; Decisão no Intervalo</h3>
+              <p>Acompanhe os 45 minutos iniciais no placar retrô do estádio. No intervalo, tome uma decisão tática guiada pelo placar parcial e pelas promessas da semana.</p>
+            </div>
+          </div>
+          <div class="howto-step">
+            <span class="step-num">4</span>
+            <div>
+              <h3>Consequências &amp; Controles</h3>
+              <p>Após o apito final, veja a tabela atualizada (com os jogos dos rivais) e a consequência que segue para a próxima rodada. Se <strong>Moral</strong> ou <strong>Diretoria</strong> zerarem, você cai antes do fim!</p>
+              <p class="controls-legend">
+                <strong>Controles:</strong> Mouse/Toque (clique ou deslize cartas) • Teclado (<kbd>1</kbd>/<kbd>2</kbd> ou <kbd>←</kbd>/<kbd>→</kbd> para escolher, <kbd>Enter</kbd> para avançar, <kbd>P</kbd>/<kbd>Esc</kbd> pausa, <kbd>M</kbd> som).
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-howto-ok" class="btn btn-primary" type="button">Entendi, vamos ao campo!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: PAUSE & SOUND SETTINGS ==================== -->
+    <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="pause-heading">Pausa &amp; Configurações de Áudio</h2>
+          <button id="btn-close-pause" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+        </div>
+        <div class="modal-body sound-body">
+          <div class="setting-row">
+            <label for="slider-master">Volume Geral (<span id="lbl-master">75%</span>)</label>
+            <input id="slider-master" type="range" min="0" max="100" value="75" />
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-toggle-head">
+              <label for="slider-crowd">Murmúrio da Torcida (<span id="lbl-crowd">60%</span>)</label>
+              <label class="switch-label"><input id="chk-crowd" type="checkbox" checked /> Ativo</label>
+            </div>
+            <input id="slider-crowd" type="range" min="0" max="100" value="60" />
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-toggle-head">
+              <label for="slider-sfx">Apito e Efeitos (<span id="lbl-sfx">80%</span>)</label>
+              <label class="switch-label"><input id="chk-sfx" type="checkbox" checked /> Ativo</label>
+            </div>
+            <input id="slider-sfx" type="range" min="0" max="100" value="80" />
+          </div>
+
+          <div class="sound-test-row">
+            <button id="btn-test-whistle" class="btn btn-secondary btn-sm" type="button">Testar Apito</button>
+            <button id="btn-test-crowd" class="btn btn-secondary btn-sm" type="button">Ouvir Torcida</button>
+          </div>
+
+          <hr class="album-divider" />
+
+          <div class="pause-actions" id="pause-ingame-actions">
+            <button id="btn-resume-game" class="btn btn-primary" type="button">Continuar Partida</button>
+            <button id="btn-pause-howto" class="btn btn-secondary" type="button">Como Jogar</button>
+            <button id="btn-restart-game" class="btn btn-danger" type="button">Reiniciar Temporada</button>
+            <button id="btn-quit-title" class="btn btn-secondary" type="button">Voltar ao Título</button>
+          </div>
+          <div class="pause-actions hidden" id="pause-title-actions">
+            <button id="btn-close-sound-only" class="btn btn-primary" type="button">Salvar e Voltar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+
